@@ -1,0 +1,86 @@
+# Build & deploy to GitHub Pages (custom domain: sakithlomitha.me)
+#
+# This is a TanStack Start app whose normal build output is a Nitro server
+# (Cloudflare Worker). GitHub Pages is static-only, so vite.config.ts enables
+# TanStack Start prerendering: every route is rendered to plain HTML at build
+# time into .output/public, and that directory is deployed as-is.
+name: Build and deploy to GitHub Pages
+
+on:
+  # Deploy on every push to main
+  push:
+    branches: ["main"]
+  # Allow running manually from the Actions tab
+  workflow_dispatch:
+
+# Least-privilege permissions for the GitHub Pages deployment actions
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one concurrent deployment; queue (don't cancel) in-progress runs
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Cache Bun package cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-cache-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-cache-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run tests
+        run: bun run test
+
+      - name: Build (prerenders routes to static HTML in .output/public)
+        run: bun run build
+
+      - name: Prepare Pages artifact
+        run: |
+          # Custom domain must sit in the artifact root for workflow deployments
+          cp CNAME .output/public/CNAME
+          # Not needed for upload-pages-artifact (no Jekyll), harmless if the
+          # deploy source is ever switched back to a branch
+          touch .output/public/.nojekyll
+          # Cloudflare-specific headers file is meaningless on GitHub Pages
+          rm -f .output/public/_headers
+          # Fail loudly instead of deploying a blank/404 site
+          test -f .output/public/index.html \
+            || { echo "::error::.output/public/index.html missing — prerender did not run"; exit 1; }
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .output/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

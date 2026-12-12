@@ -14,5 +14,10 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    // GitHub Pages is static-only (no server to run Nitro). Prerender every
+    // route to plain HTML at build time so .output/public can be deployed
+    // as-is; the client bundle still hydrates and takes over from there.
+    // crawlLinks discovers routes (currently just "/") from rendered links.
+    prerender: { enabled: true, crawlLinks: true, failOnError: true },
   },
 });
