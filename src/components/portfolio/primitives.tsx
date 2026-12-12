@@ -1,5 +1,40 @@
-import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+
+/** Pointer coordinates stay outside React so movement never rerenders page content. */
+export function usePointerGlow() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const media = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let frame = 0;
+    const move = (event: PointerEvent) => {
+      if (!media.matches) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--pointer-x", `${event.clientX - rect.left}px`);
+        el.style.setProperty("--pointer-y", `${event.clientY - rect.top}px`);
+        el.classList.add("pointer-active");
+      });
+    };
+    const clear = () => {
+      cancelAnimationFrame(frame);
+      el.classList.remove("pointer-active");
+    };
+    el.addEventListener("pointermove", move, { passive: true });
+    el.addEventListener("pointerleave", clear);
+    media.addEventListener("change", clear);
+    return () => {
+      clear();
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", clear);
+      media.removeEventListener("change", clear);
+    };
+  }, []);
+  return ref;
+}
 
 export function StatusPill({ children }: { children: ReactNode }) {
   return (

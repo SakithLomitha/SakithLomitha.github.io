@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Check, Copy, Github, Linkedin, Mail, Scale } from "lucide-react";
-import { about, advisories, highlights, profile, services, steps, timeline, tools, workPrinciples, type Advisory } from "@/lib/portfolio-content";
+import { ArrowRight, ArrowUp, Check, Copy, Github, Linkedin, Mail, Scale } from "lucide-react";
+import { about, advisories, highlights, profile, sections, services, steps, timeline, tools, workPrinciples, type Advisory } from "@/lib/portfolio-content";
 import { cn } from "@/lib/utils";
-import { Eyebrow, MagneticLink, SectionHead, SlidingPills, StatusPill, Tag, Wave } from "./primitives";
+import { Eyebrow, MagneticLink, SectionHead, SlidingPills, StatusPill, Tag, Wave, usePointerGlow } from "./primitives";
 
 export function useReveal() {
   useEffect(() => {
@@ -26,8 +26,10 @@ export function useReveal() {
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 export function Hero() {
+  const glowRef = usePointerGlow();
   return (
-    <section id="top" className="relative pt-10 pb-14 sm:pt-16 sm:pb-20">
+    <section ref={glowRef} id="top" className="hero-surface relative isolate pt-10 pb-14 sm:pt-16 sm:pb-20">
+      <div aria-hidden="true" data-testid="cursor-glow" className="cursor-glow" />
       <Wave className="-bottom-16" />
       <div className="glow-card bloom relative p-6 sm:p-10">
         <div className="flex flex-wrap gap-2">
@@ -38,7 +40,7 @@ export function Hero() {
         <h1 className="mt-2 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-5xl">
           Finding real vulnerabilities before attackers do.
         </h1>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+        <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
           I'm <strong className="font-semibold text-foreground">{profile.name}</strong>, an undergraduate security researcher and penetration tester working on both sides, with a{" "}
           <strong className="font-semibold text-foreground">defensive focus</strong>. I build protection tooling and harden networks, and use{" "}
           <strong className="font-semibold text-foreground">offensive testing</strong> to find the gaps first, then hand back remediation your team can actually ship.
@@ -296,10 +298,38 @@ export function Contact() {
         </div>
       </div>
       <Wave className="bottom-0" />
-      <footer className="relative z-10 mt-12 flex flex-col items-center justify-between gap-2 border-t border-border pt-6 font-mono text-xs text-subtle sm:flex-row">
-        <p>© {new Date().getFullYear()} {profile.name}</p>
-        <p>{profile.handle} · {profile.role}</p>
-      </footer>
     </section>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="mt-10 border-t border-border bg-card/40">
+      <div className="portfolio-shell py-8 sm:py-10">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+          <div className="min-w-0">
+            <a href="#top" className="font-mono text-base font-semibold text-foreground">{profile.name}</a>
+            <p className="mt-2 text-sm text-muted-foreground">{profile.role}</p>
+            <p className="mt-3 inline-flex items-center gap-2 font-mono text-xs text-status-foreground">
+              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-status-foreground" />{profile.status}
+            </p>
+          </div>
+          <div className="flex flex-col gap-5 lg:items-end">
+            <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
+              {sections.map((s) => <a key={s.id} href={`#${s.id}`} className="transition-colors hover:text-primary-glow">{s.label}</a>)}
+              <a href="#contact" className="transition-colors hover:text-primary-glow">Contact</a>
+            </nav>
+            <div className="flex flex-wrap gap-5 text-sm text-muted-foreground">
+              <a href={profile.links.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-primary-glow"><Github className="size-4" />GitHub</a>
+              <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-2 hover:text-primary-glow"><Mail className="size-4" />Email me</a>
+            </div>
+          </div>
+        </div>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-5 font-mono text-xs text-muted-foreground">
+          <p>© {new Date().getFullYear()} {profile.name}</p>
+          <a href="#top" className="inline-flex min-h-9 items-center gap-2 hover:text-primary-glow">Back to top <ArrowUp className="size-4" /></a>
+        </div>
+      </div>
+    </footer>
   );
 }

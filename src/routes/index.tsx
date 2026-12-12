@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/portfolio/Navbar";
-import { About, Approach, Contact, Hero, Highlights, Services, Work, useReveal } from "@/components/portfolio/Sections";
+import { About, Approach, Contact, Footer, Hero, Highlights, Services, Work, useReveal } from "@/components/portfolio/Sections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,9 +19,9 @@ export const Route = createFileRoute("/")({
 function Index() {
   useReveal();
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen overflow-x-clip bg-background">
       <Navbar />
-      <main className="mx-auto max-w-5xl px-5">
+      <main className="portfolio-shell">
         <Hero />
         <Highlights />
         <Services />
@@ -30,6 +30,7 @@ function Index() {
         <About />
         <Contact />
       </main>
+      <Footer />
     </div>
   );
 }

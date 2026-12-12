@@ -48,7 +48,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-      <nav className="mx-auto grid h-16 max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 md:grid-cols-[1fr_auto_1fr]">
+      <nav className="portfolio-shell grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
         <a href="#top" className="flex min-w-0 items-center gap-2 font-mono text-sm font-semibold text-foreground">
           <ShieldCheck className="size-4 shrink-0 text-primary-glow" />
           <span className="truncate">{profile.handle}</span>
@@ -86,7 +86,7 @@ export function Navbar() {
 
       {open && (
         <div className="fixed inset-x-0 top-16 bottom-0 z-40 bg-background/95 backdrop-blur-xl md:hidden">
-          <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-6">
+          <div className="portfolio-shell flex flex-col gap-2 py-6">
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} onClick={() => setOpen(false)} className={cn("rounded-xl border px-4 py-3 text-base font-medium", active === s.id ? "border-tag-border bg-tag text-tag-foreground" : "border-border bg-card text-foreground")}>
                 {s.label}
