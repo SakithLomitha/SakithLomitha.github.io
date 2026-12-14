@@ -61,7 +61,7 @@ export const steps = [
 
 export type Tool = { name: string; body: string; version: string; stack: string[]; repo: string };
 export const tools: Tool[] = [
-  { name: "Xyrix-Sentinel", body: "Lightweight, zero-cost session vault guard built in Rust to protect browser sessions and local credentials from unauthorized access and infostealers.", version: "v1.0", stack: ["Rust", "Desktop"], repo: "https://github.com/SakithLomitha" },
+  { name: "Xyrix Sentinel", body: "Windows session vault & infostealer shield in Rust — decoy canary traps, real-time ETW file/process monitoring and freeze-first response protect browser cookies, saved passwords, tokens and wallets with zero kernel drivers.", version: "v1.8.2", stack: ["Rust", "Windows", "Linux"], repo: "https://github.com/SakithLomitha/Xyrix-Sentinel-Releases" },
   { name: "Zyphrax", body: "Local-first consumer endpoint protection in Rust (active development). Combines YARA-X scanning, Ed25519-signed hash indexes, PE/ELF static analysis, and reversible quarantine with an explainable detection engine.", version: "In Dev", stack: ["Rust", "Cross-platform"], repo: "https://github.com/SakithLomitha" },
 ];
 
