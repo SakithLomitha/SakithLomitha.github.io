@@ -21,7 +21,7 @@ export const sections = [
 
 export const highlights = [
   { value: "2", label: "Tools & projects shipped" },
-  { value: "1", label: "Advisories / labs" },
+  { value: "2", label: "Advisories / labs" },
   { value: "4", label: "Core focus areas" },
 ];
 
@@ -67,6 +67,7 @@ export const tools: Tool[] = [
 
 export type Advisory = { target: string; summary: string; status: "Disclosed" | "Patched" | "In progress"; identifier: string };
 export const advisories: Advisory[] = [
+  { target: "libical", summary: "NULL pointer dereference via get_alarm_properties (libical through 4.0.9)", status: "Patched", identifier: "CVE-2026-157265" },
   { target: "FreeRDP", summary: "Drive redirection path filter accepts Windows-normalizable parent reference", status: "Patched", identifier: "Pending" },
 ];
 
